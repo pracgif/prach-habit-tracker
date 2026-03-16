@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prach's Daily Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple: #7F77DD; --purple-light: #EEEDFE; --purple-dark: #3C3489;
+  --teal: #1D9E75; --teal-light: #E1F5EE; --teal-dark: #085041;
+  --coral: #D85A30; --coral-light: #FAECE7; --coral-dark: #993C1D;
+  --amber: #BA7517; --amber-light: #FAEEDA; --amber-dark: #633806;
+  --blue: #378ADD; --blue-light: #E6F1FB; --blue-dark: #0C447C;
+  --pink: #D4537E; --pink-light: #FBEAF0; --pink-dark: #72243E;
+  --bg: #f7f6f2; --surface: #ffffff; --surface2: #f0efe9;
+  --border: rgba(0,0,0,0.08); --border2: rgba(0,0,0,0.14);
+  --text: #1a1a18; --text2: #5a5a55; --text3: #9a9a92;
+  --radius: 10px; --radius-lg: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* TOPBAR */
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 56px; display: flex; align-items: center;
+  justify-content: space-between; position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--text); }
+.logo span { color: var(--purple); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.date-badge { font-size: 12px; font-weight: 700; color: var(--text2); }
+.exam-badge {
+  font-size: 11px; font-weight: 800; padding: 4px 10px;
+  border-radius: 999px; background: var(--coral-light); color: var(--coral-dark);
+}
+
+/* CONTAINER */
+.container { max-width: 860px; margin: 0 auto; padding: 20px 16px; }
+
+/* BANNER */
+.banner {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.banner-left { flex: 1; }
+.banner-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+.banner-title span { color: var(--purple); }
+.banner-sub { font-size: 12px; font-weight: 600; color: var(--text2); }
+.banner-right { text-align: right; flex-shrink: 0; }
+.days-num { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: var(--purple); line-height: 1; }
+.days-lbl { font-size: 11px; font-weight: 700; color: var(--text3); }
+
+/* DATE NAV */
+.date-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 16px;
+}
+.nav-btn {
+  background: none; border: 1px solid var(--border2); border-radius: var(--radius);
+  padding: 5px 12px; font-family: 'Nunito', sans-serif; font-size: 13px;
+  font-weight: 800; cursor: pointer; color: var(--text2); transition: all .15s;
+}
+.nav-btn:hover { background: var(--surface2); }
+.nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+.date-display { font-size: 14px; font-weight: 800; color: var(--text); }
+.date-display span { color: var(--text3); font-weight: 600; font-size: 12px; margin-left: 6px; }
+.today-btn {
+  background: var(--purple); color: #fff; border: none;
+  border-radius: var(--radius); padding: 5px 12px;
+  font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+  cursor: pointer; transition: opacity .15s;
+}
+.today-btn:hover { opacity: .88; }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+.stat { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; border: 1px solid var(--border); text-align: center; }
+.stat-val { font-size: 24px; font-weight: 900; line-height: 1; font-family: 'Syne', sans-serif; }
+.stat-lbl { font-size: 11px; font-weight: 700; margin-top: 3px; }
+.sv1{color:var(--coral)} .sl1{color:var(--coral-dark)}
+.sv2{color:var(--purple)} .sl2{color:var(--purple-dark)}
+.sv3{color:var(--teal)} .sl3{color:var(--teal-dark)}
+.sv4{color:var(--amber)} .sl4{color:var(--amber-dark)}
+
+/* STREAK HEATMAP */
+.heatmap-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 18px;
+}
+.heatmap-title { font-size: 12px; font-weight: 800; color: var(--text3); letter-spacing: .4px; text-transform: uppercase; margin-bottom: 10px; }
+.heatmap { display: flex; gap: 4px; flex-wrap: wrap; }
+.hm-day {
+  width: 18px; height: 18px; border-radius: 4px; background: var(--surface2);
+  border: 1px solid var(--border); cursor: pointer; transition: transform .1s;
+  position: relative;
+}
+.hm-day:hover { transform: scale(1.2); }
+.hm-day.pct-25 { background: #CECBF6; border-color: #AFA9EC; }
+.hm-day.pct-50 { background: #AFA9EC; border-color: #7F77DD; }
+.hm-day.pct-75 { background: #7F77DD; border-color: #534AB7; }
+.hm-day.pct-100 { background: #534AB7; border-color: #3C3489; }
+.hm-day.today-dot { border: 2px solid var(--coral) !important; }
+
+/* BLOCKS GRID */
+.blocks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.block-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 14px 16px;
+  transition: border-color .15s;
+}
+.block-card:hover { border-color: var(--border2); }
+.block-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.block-title { font-size: 13px; font-weight: 800; color: var(--text); }
+.block-emoji { font-size: 16px; }
+.block-progress { font-size: 11px; font-weight: 700; color: var(--text3); }
+.pbar-bg { background: var(--surface2); border-radius: 999px; height: 5px; overflow: hidden; margin-bottom: 10px; }
+.pbar { height: 5px; border-radius: 999px; transition: width .3s; }
+.block-items { display: flex; flex-direction: column; gap: 6px; }
+.habit-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--radius);
+  background: var(--surface2); cursor: pointer;
+  transition: all .15s; border: 1px solid transparent;
+  user-select: none;
+}
+.habit-row:hover { border-color: var(--border2); }
+.habit-row.done { border-color: transparent; }
+.habit-check {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--border2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; transition: all .15s; background: var(--surface);
+}
+.habit-row.done .habit-check { border-color: transparent; }
+.habit-label { font-size: 12px; font-weight: 700; color: var(--text); flex: 1; line-height: 1.3; }
+.habit-row.done .habit-label { text-decoration: line-through; color: var(--text3); }
+.habit-time { font-size: 10px; font-weight: 600; color: var(--text3); flex-shrink: 0; }
+
+/* FULL WIDTH BLOCKS */
+.blocks-full { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+
+/* NOTES */
+.notes-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 18px;
+}
+.notes-title { font-size: 12px; font-weight: 800; color: var(--text3); letter-spacing: .4px; text-transform: uppercase; margin-bottom: 8px; }
+.notes-input {
+  width: 100%; border: 1px solid var(--border2); border-radius: var(--radius);
+  padding: 10px 12px; font-family: 'Nunito', sans-serif; font-size: 13px;
+  font-weight: 600; background: var(--surface2); color: var(--text);
+  resize: none; outline: none; min-height: 70px; transition: border-color .15s;
+}
+.notes-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-light); }
+.notes-input::placeholder { color: var(--text3); }
+
+/* MOTIVATIONAL QUOTE */
+.quote-card {
+  background: var(--purple-light); border: 1px solid #CECBF6;
+  border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 18px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.quote-icon { font-size: 20px; flex-shrink: 0; }
+.quote-text { font-size: 13px; font-weight: 700; color: var(--purple-dark); line-height: 1.5; }
+
+/* FOOTER */
+.footer { text-align: center; font-size: 11px; font-weight: 700; color: var(--text3); padding-bottom: 24px; }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .blocks-grid { grid-template-columns: 1fr; }
+  .days-num { font-size: 28px; }
+  .banner-title { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Prach's <span>Daily Tracker</span></div>
+  <div class="topbar-right">
+    <span class="date-badge" id="today-display"></span>
+    <span class="exam-badge" id="exam-countdown"></span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="banner">
+    <div class="banner-left">
+      <div class="banner-title">CA Foundation <span>May 14, 2026</span></div>
+      <div class="banner-sub">Track every block. Win every day. Exemption is the goal. 🎯</div>
+    </div>
+    <div class="banner-right">
+      <div class="days-num" id="days-left">—</div>
+      <div class="days-lbl">days to exam</div>
+    </div>
+  </div>
+
+  <!-- DATE NAV -->
+  <div class="date-nav">
+    <button class="nav-btn" id="prev-btn" onclick="changeDay(-1)">← Prev</button>
+    <div>
+      <span class="date-display" id="nav-date">—<span id="nav-day-label"></span></span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="today-btn" onclick="goToday()">Today</button>
+      <button class="nav-btn" id="next-btn" onclick="changeDay(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val sv1" id="sv-streak">0</div><div class="stat-lbl sl1">Day streak 🔥</div></div>
+    <div class="stat"><div class="stat-val sv2" id="sv-today">0%</div><div class="stat-lbl sl2">Today's progress</div></div>
+    <div class="stat"><div class="stat-val sv3" id="sv-total">0</div><div class="stat-lbl sl3">Blocks done total</div></div>
+    <div class="stat"><div class="stat-val sv4" id="sv-perfect">0</div><div class="stat-lbl sl4">Perfect days</div></div>
+  </div>
+
+  <!-- HEATMAP -->
+  <div class="heatmap-card">
+    <div class="heatmap-title">Your 58-day journey to May 14</div>
+    <div class="heatmap" id="heatmap"></div>
+  </div>
+
+  <!-- ACCOUNTS BLOCK -->
+  <div class="blocks-grid">
+    <div class="block-card" id="card-accounts">
+      <div class="block-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="block-emoji">📘</span>
+          <span class="block-title" style="color:var(--blue-dark)">Accounts</span>
+        </div>
+        <span class="block-progress" id="prog-accounts">0/3</span>
+      </div>
+      <div class="pbar-bg"><div class="pbar" id="pbar-accounts" style="background:var(--blue);width:0%"></div></div>
+      <div class="block-items" id="items-accounts"></div>
+    </div>
+
+    <div class="block-card" id="card-economics">
+      <div class="block-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="block-emoji">📈</span>
+          <span class="block-title" style="color:var(--teal-dark)">Economics</span>
+        </div>
+        <span class="block-progress" id="prog-economics">0/3</span>
+      </div>
+      <div class="pbar-bg"><div class="pbar" id="pbar-economics" style="background:var(--teal);width:0%"></div></div>
+      <div class="block-items" id="items-economics"></div>
+    </div>
+
+    <div class="block-card" id="card-maths">
+      <div class="block-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="block-emoji">🔢</span>
+          <span class="block-title" style="color:var(--purple-dark)">Maths / Quant</span>
+        </div>
+        <span class="block-progress" id="prog-maths">0/4</span>
+      </div>
+      <div class="pbar-bg"><div class="pbar" id="pbar-maths" style="background:var(--purple);width:0%"></div></div>
+      <div class="block-items" id="items-maths"></div>
+    </div>
+
+    <div class="block-card" id="card-law">
+      <div class="block-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="block-emoji">⚖️</span>
+          <span class="block-title" style="color:var(--amber-dark)">Law</span>
+        </div>
+        <span class="block-progress" id="prog-law">0/3</span>
+      </div>
+      <div class="pbar-bg"><div class="pbar" id="pbar-law" style="background:var(--amber);width:0%"></div></div>
+      <div class="block-items" id="items-law"></div>
+    </div>
+  </div>
+
+  <!-- FULL WIDTH: EXTRAS -->
+  <div class="blocks-full">
+    <div class="block-card">
+      <div class="block-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="block-emoji">✅</span>
+          <span class="block-title" style="color:var(--coral-dark)">Daily essentials</span>
+        </div>
+        <span class="block-progress" id="prog-extras">0/5</span>
+      </div>
+      <div class="pbar-bg"><div class="pbar" id="pbar-extras" style="background:var(--coral);width:0%"></div></div>
+      <div class="block-items" id="items-extras" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="notes-card">
+    <div class="notes-title">Today's notes / what I struggled with</div>
+    <textarea class="notes-input" id="notes-input" placeholder="e.g. Partnership accounts — confused about goodwill entry. Revisit tomorrow..." oninput="saveNotes()"></textarea>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-card" id="quote-card">
+    <div class="quote-icon">💬</div>
+    <div class="quote-text" id="quote-text"></div>
+  </div>
+
+  <div class="footer">Prach's CA Foundation Tracker · May 14, 2026 · Built with 💜</div>
+</div>
+
+<script>
+const EXAM_DATE = '2026-05-14';
+const START_DATE = '2026-03-17';
+const KEY = 'prach_habit_tracker';
+
+const HABITS = {
+  accounts: [
+    {id:'acc1', label:'Accounts Block 1', time:'9:00–9:50'},
+    {id:'acc2', label:'Accounts Block 2', time:'10:00–10:50'},
+    {id:'acc3', label:'Accounts Block 3', time:'11:00–11:50'},
+  ],
+  economics: [
+    {id:'eco1', label:'Economics lecture revision', time:'12:00–1:00'},
+    {id:'eco2', label:'Economics lecture continued', time:'1:00–2:00'},
+    {id:'eco3', label:'Economics self revision', time:'2:00–3:00'},
+  ],
+  maths: [
+    {id:'mat1', label:'Maths Block 1', time:'3:00–4:00'},
+    {id:'mat2', label:'Maths Block 2', time:'4:00–5:00'},
+    {id:'mat3', label:'Maths Block 3', time:'5:00–6:00'},
+    {id:'mat4', label:'Homework + Revision Qs', time:'6:00–7:30'},
+  ],
+  law: [
+    {id:'law1', label:'Law lecture revision', time:'10:00–11:00'},
+    {id:'law2', label:'Law lecture continued', time:'11:00–12:00'},
+    {id:'law3', label:'Law writing practice ✍️', time:'12:00–1:00'},
+  ],
+  extras: [
+    {id:'ext1', label:'Workout done 💪', time:'8:00–9:00'},
+    {id:'ext2', label:'Full day revision 🔄', time:'1:00–2:00'},
+    {id:'ext3', label:'Phone kept away at night 📵', time:'Night'},
+    {id:'ext4', label:'Slept by 2AM 🌙', time:'2:00 AM'},
+    {id:'ext5', label:'No skipping any block', time:'All day'},
+  ]
+};
+
+const SUBJECT_COLORS = {
+  accounts: 'var(--blue)', economics: 'var(--teal)',
+  maths: 'var(--purple)', law: 'var(--amber)', extras: 'var(--coral)'
+};
+
+const QUOTES = [
+  "The pain of discipline is less than the pain of regret. Keep going, Prach! 💪",
+  "Every block you tick is a mark closer to exemption. You've got this.",
+  "Third attempt. Different preparation. Different result. Trust the process.",
+  "Law at night, Maths in the afternoon — you designed this for yourself. Now execute.",
+  "You sat two exams through grief and heartbreak. Nothing stops you now.",
+  "Consistency > intensity. Show up every day. May 14 will take care of itself.",
+  "The 2AM sleep is earned tonight only if the 9AM start happened. Go.",
+  "Exemption isn't luck. It's the sum of every block you didn't skip.",
+  "One perfect day at a time. Just today. Just these blocks.",
+  "Accounts + Law + Maths + Eco. Four subjects. One goal. Your name on that merit list."
+];
+
+let data = {};
+let currentDate = todayStr();
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+function addDays(d, n) {
+  const x = new Date(d); x.setDate(x.getDate() + n);
+  return x.toISOString().split('T')[0];
+}
+
+function daysLeft() {
+  const today = new Date(todayStr());
+  const exam = new Date(EXAM_DATE);
+  return Math.max(0, Math.round((exam - today) / 86400000));
+}
+
+function formatDate(d) {
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long'});
+}
+
+function formatShort(d) {
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+}
+
+function load() {
+  try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { data = {}; }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function getDayData(d) {
+  if (!data[d]) data[d] = {habits: {}, notes: ''};
+  return data[d];
+}
+
+function toggleHabit(habitId) {
+  const day = getDayData(currentDate);
+  day.habits[habitId] = !day.habits[habitId];
+  save();
+  renderDay();
+  renderStats();
+  renderHeatmap();
+}
+
+function saveNotes() {
+  const day = getDayData(currentDate);
+  day.notes = document.getElementById('notes-input').value;
+  save();
+}
+
+function changeDay(n) {
+  const newDate = addDays(currentDate, n);
+  if (newDate > addDays(EXAM_DATE, 1)) return;
+  if (newDate < addDays(START_DATE, -7)) return;
+  currentDate = newDate;
+  renderAll();
+}
+
+function goToday() {
+  currentDate = todayStr();
+  renderAll();
+}
+
+function calcPct(d) {
+  const day = data[d];
+  if (!day) return 0;
+  const allHabits = Object.values(HABITS).flat();
+  const total = allHabits.length;
+  const done = allHabits.filter(h => day.habits[h.id]).length;
+  return total > 0 ? Math.round((done / total) * 100) : 0;
+}
+
+function calcStreak() {
+  let streak = 0;
+  let d = todayStr();
+  while (true) {
+    const pct = calcPct(d);
+    if (pct >= 50) { streak++; d = addDays(d, -1); }
+    else break;
+    if (streak > 200) break;
+  }
+  return streak;
+}
+
+function renderBlock(subject) {
+  const habits = HABITS[subject];
+  const day = getDayData(currentDate);
+  const done = habits.filter(h => day.habits[h.id]).length;
+  const total = habits.length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('prog-' + subject).textContent = done + '/' + total;
+  document.getElementById('pbar-' + subject).style.width = pct + '%';
+
+  const container = document.getElementById('items-' + subject);
+  container.innerHTML = habits.map(h => {
+    const isDone = !!day.habits[h.id];
+    const color = SUBJECT_COLORS[subject];
+    return `<div class="habit-row${isDone?' done':''}" onclick="toggleHabit('${h.id}')">
+      <div class="habit-check" style="${isDone?`background:${color};color:#fff`:''}">
+        ${isDone ? '✓' : ''}
+      </div>
+      <span class="habit-label">${h.label}</span>
+      <span class="habit-time">${h.time}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderDay() {
+  ['accounts','economics','maths','law','extras'].forEach(renderBlock);
+  const day = getDayData(currentDate);
+  document.getElementById('notes-input').value = day.notes || '';
+}
+
+function renderStats() {
+  const today = todayStr();
+  const todayPct = calcPct(today);
+  const streak = calcStreak();
+  const allHabits = Object.values(HABITS).flat();
+  let totalDone = 0;
+  Object.values(data).forEach(d => {
+    if (d.habits) totalDone += allHabits.filter(h => d.habits[h.id]).length;
+  });
+  const perfectDays = Object.keys(data).filter(d => calcPct(d) === 100).length;
+
+  document.getElementById('sv-streak').textContent = streak;
+  document.getElementById('sv-today').textContent = calcPct(currentDate) + '%';
+  document.getElementById('sv-total').textContent = totalDone;
+  document.getElementById('sv-perfect').textContent = perfectDays;
+  document.getElementById('days-left').textContent = daysLeft();
+  document.getElementById('exam-countdown').textContent = daysLeft() + ' days to exam';
+  document.getElementById('today-display').textContent = formatShort(today);
+}
+
+function renderHeatmap() {
+  const hm = document.getElementById('heatmap');
+  const today = todayStr();
+  let html = '';
+  for (let i = 0; i < 59; i++) {
+    const d = addDays(START_DATE, i);
+    const pct = calcPct(d);
+    let cls = '';
+    if (pct >= 100) cls = 'pct-100';
+    else if (pct >= 75) cls = 'pct-75';
+    else if (pct >= 50) cls = 'pct-50';
+    else if (pct >= 25) cls = 'pct-25';
+    const isToday = d === today ? ' today-dot' : '';
+    html += `<div class="hm-day ${cls}${isToday}" title="${formatShort(d)}: ${pct}% complete" onclick="jumpTo('${d}')"></div>`;
+  }
+  hm.innerHTML = html;
+}
+
+function jumpTo(d) {
+  currentDate = d;
+  renderAll();
+}
+
+function renderNav() {
+  document.getElementById('nav-date').childNodes[0].textContent = formatDate(currentDate);
+  const isToday = currentDate === todayStr();
+  document.getElementById('nav-day-label').textContent = isToday ? ' — Today' : '';
+  document.getElementById('next-btn').disabled = currentDate >= EXAM_DATE;
+  document.getElementById('prev-btn').disabled = currentDate <= addDays(START_DATE, -7);
+}
+
+function renderQuote() {
+  const idx = new Date(todayStr()).getDate() % QUOTES.length;
+  document.getElementById('quote-text').textContent = QUOTES[idx];
+}
+
+function renderAll() {
+  renderNav();
+  renderDay();
+  renderStats();
+  renderHeatmap();
+  renderQuote();
+}
+
+load();
+renderAll();
+</script>
+</body>
+</html>
