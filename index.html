@@ -248,7 +248,7 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
           <span class="block-emoji">📈</span>
           <span class="block-title" style="color:var(--teal-dark)">Economics</span>
         </div>
-        <span class="block-progress" id="prog-economics">0/3</span>
+        <span class="block-progress" id="prog-economics">0/4</span>
       </div>
       <div class="pbar-bg"><div class="pbar" id="pbar-economics" style="background:var(--teal);width:0%"></div></div>
       <div class="block-items" id="items-economics"></div>
@@ -287,7 +287,7 @@ body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--te
           <span class="block-emoji">✅</span>
           <span class="block-title" style="color:var(--coral-dark)">Daily essentials</span>
         </div>
-        <span class="block-progress" id="prog-extras">0/5</span>
+        <span class="block-progress" id="prog-extras">0/6</span>
       </div>
       <div class="pbar-bg"><div class="pbar" id="pbar-extras" style="background:var(--coral);width:0%"></div></div>
       <div class="block-items" id="items-extras" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
@@ -321,15 +321,16 @@ const HABITS = {
     {id:'acc3', label:'Accounts Block 3', time:'11:00–11:50'},
   ],
   economics: [
-    {id:'eco1', label:'Economics lecture revision', time:'12:00–1:00'},
-    {id:'eco2', label:'Economics lecture continued', time:'1:00–2:00'},
-    {id:'eco3', label:'Economics self revision', time:'2:00–3:00'},
+    {id:'eco0', label:'Shower + freshen up 🚿', time:'11:50–12:30'},
+    {id:'eco1', label:'Economics lecture revision', time:'12:30–2:00'},
+    {id:'eco2', label:'Economics lecture continued', time:'2:00–3:00'},
+    {id:'eco3', label:'Economics self revision', time:'3:00–4:00'},
   ],
   maths: [
-    {id:'mat1', label:'Maths Block 1', time:'3:00–4:00'},
-    {id:'mat2', label:'Maths Block 2', time:'4:00–5:00'},
-    {id:'mat3', label:'Maths Block 3', time:'5:00–6:00'},
-    {id:'mat4', label:'Homework + Revision Qs', time:'6:00–7:30'},
+    {id:'mat1', label:'Maths Block 1', time:'4:00–5:00'},
+    {id:'mat2', label:'Maths Block 2', time:'5:00–6:00'},
+    {id:'mat3', label:'Maths Block 3', time:'6:00–7:00'},
+    {id:'mat4', label:'Homework + Revision Qs', time:'7:00–8:00'},
   ],
   law: [
     {id:'law1', label:'Law lecture revision', time:'10:00–11:00'},
@@ -338,6 +339,7 @@ const HABITS = {
   ],
   extras: [
     {id:'ext1', label:'Workout done 💪', time:'8:00–9:00'},
+    {id:'ext6', label:'Shower + freshen up 🚿', time:'11:50–12:30'},
     {id:'ext2', label:'Full day revision 🔄', time:'1:00–2:00'},
     {id:'ext3', label:'Phone kept away at night 📵', time:'Night'},
     {id:'ext4', label:'Slept by 2AM 🌙', time:'2:00 AM'},
